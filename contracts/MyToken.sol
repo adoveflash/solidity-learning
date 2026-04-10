@@ -12,7 +12,6 @@ contract MyToken {
     uint256 public totalSupply;
     mapping (address => uint256) public balanceOf;
     mapping (address => mapping(address => uint256)) allowance;
-    owner --> spender(amount) 
 
 
 
@@ -24,14 +23,14 @@ contract MyToken {
         _mint(_amount*10**uint256(decimals), msg.sender);//1MT
     }
 
-    function approve(address apender, uint256 amount) external {
-        allowance[msg.sender][spender.address] = amount;
+    function approve(address spender, uint256 amount) external {
+        allowance[msg.sender][spender] = amount;
         emit Approval(spender, amount);
     }
 
     function transferFrom(address from, address to, uint256 amount) external{
-        require(allowance[from][spender] >= amount, "insufficient allowance")
         address spender = msg.sender;
+        require(allowance[from][spender] >= amount, "insufficient allowance");
         allowance[from][spender] -= amount;
         balanceOf[from] -= amount;
         balanceOf[to] += amount;
@@ -50,16 +49,4 @@ contract MyToken {
 
         emit Transfer(msg.sender, to, amount);
     }
-
-    /*function totalSupply()  external view returns (uint256) {
-        return totalSupply;
-    }
-
-    function balanceOf(address owner) external view returns (uint256){
-        return balanceOf(owner);
-    }
-
-    function name() external view returns (string memory){
-        return name;
-    }*/
 }
