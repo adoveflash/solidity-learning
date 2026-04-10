@@ -81,4 +81,48 @@ describe("My Token", () => {
       ).to.be.revertedWith("insufficient balance");
     });
   });
+
+  describe("TransferFrom", () => {
+    it("should emit Approval event", async () => {
+      const signer1 = signers[1];
+      await expect(
+        myTokenC.approve(
+          signer1.address,
+          hre.ethers.parseUnits("10", decimals),
+        ),
+      )
+        .to.emit(myTokenC, "Approval")
+        .withArgs(signer1.address, hre.ethers.parseUnits("10", decimals));
+    });
+
+    it("should be reverted with insufficient allowance error", async () => {
+      const signer0 = signers[0];
+      const signer1 = signers[1];
+
+      await expect(
+        myTokenC
+          .connect(signer1)
+          .transferFrom(
+            signer0.address,
+            signer1.address,
+            hre.ethers.parseUnits("1", decimals),
+          ),
+      ).to.be.revertedWith("insufficient allowance");
+    });
+
+    it("added test case for subject", async () => {
+      const signer0 = signers[0];
+      const signer1 = signers[1];
+      const amount = hre.ethers.parseUnits("0.8", decimals);
+
+      await myTokenC.connect(signer0).approve(signer1.address, amount);
+      await myTokenC
+        .connect(signer1)
+        .transferFrom(signer0.address, signer1.address, amount);
+
+      expect(await myTokenC.balanceOf(signer1.address)).equal(amount);
+      const balance = await myTokenC.balanceOf(signer1.address);
+      console.log("signer1 balance:", balance.toString());
+    });
+  });
 });
