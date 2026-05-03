@@ -11,14 +11,15 @@ contract MyToken {
 
     uint256 public totalSupply;
     mapping (address => uint256) public balanceOf;
-    mapping (address => mapping(address => uint256)) allowance;
+    mapping (address => mapping(address => uint256)) public allowance;
 
 
 
     constructor(string memory _name, string memory _symbol, uint8 _decimals, uint256 _amount) {
-        name = _name;
-        symbol = _symbol;
-        decimals = _decimals;
+        string name = _name,
+        string symbol = _symbol,
+        uint decimals = _decimals,
+        uint256 _amount
         
         _mint(_amount*10**uint256(decimals), msg.sender);//1MT
     }

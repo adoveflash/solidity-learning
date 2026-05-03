@@ -1,0 +1,30 @@
+//SPDX-License-Identifier: MIT
+//
+pragma solidity ^0.8.28;
+
+interface IMyTOken {
+    function transfer(uint256 amount, address to) external;
+    function transferFrom(address from, address to,uint256 amount) external;
+}
+
+contract TinyBank{
+
+    event Staked(address, uint256);
+
+    IMyTOken public stackingToken;
+    mapping(address => uint256) staked;
+    uint256 totalStaked;
+
+    constructor(IMyTOken _stackingToken){
+        stackingToken = _stackingToken;
+    }
+
+    function stake(uint256 _amount) external{
+        require(_amount >= 0, "cannot stake 0 amount");
+        stackingToken.transferFrom(msg.sender, address(this), _amount);
+        staked[msg.sender] += _amount;
+        totalStaked += _amount;
+
+        emit Staked(msg.sender, _amount);
+    }  
+}
