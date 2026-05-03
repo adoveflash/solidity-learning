@@ -6,8 +6,7 @@ import {
   SignerWithAddress,
 } from "@nomicfoundation/hardhat-ethers/signers";
 
-const MINTINGAMOUNT = 100n;
-const DECIMALS = 18n;
+import { MINTINGAMOUNT, DECIMALS } from "./constant";
 
 describe("My Token", () => {
   let myTokenC: MyToken;
