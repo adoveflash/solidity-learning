@@ -5,9 +5,22 @@ abstract contract ManagedAccess {
 
     address public owner;
     address public manager;
-    constructor(address _owner, address _manager) {
+
+    mapping(address => bool) public isManager;
+    mapping(address => bool) public confirmed;
+    uint256 public confirmedCount;
+
+
+    constructor(address _owner, address[] memory _manager) {
+        require(_managers.length >= 3, "At least 3 managers required");
         owner = _owner;
-        manager = _manager;
+        
+        for (uint256 i = 0; i < _managers.length; i++) {
+            address mgr = _managers[i];
+            require(!isManager[mgr], "Duplicate manager");
+            isManager[mgr] = true;
+            managers.push(mgr);
+        }
     }
 
     modifier onlyOwner() {
@@ -18,6 +31,21 @@ abstract contract ManagedAccess {
     modifier onlyManager() {
         require(msg.sender == manager, "You are not authorized manage this contract");
         _;
+    }
+
+    modifier onlyAllConfirmed() {
+        require(confirmedCount == managers.length, "Not all confirmed yet");
+        _;
+        for (uint256 i = 0; i < managers.length; i++) {
+            confirmed[managers[i]] = false;
+        }
+        confirmedCount = 0;
+    }
+
+    function confirm() external onlyManager {
+        require(!confirmed[msg.sender], "Already confirmed");
+        confirmed[msg.sender] = true;
+        confirmedCount += 1;
     }
 
 }
