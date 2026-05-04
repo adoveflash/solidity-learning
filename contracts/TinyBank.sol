@@ -24,16 +24,20 @@ contract TinyBank{
         stackingToken = _stackingToken;
     }
 
-    function distributeReward(address to) internal {
+    
+
+    modifier updateReward(address to){
+        if(staked[to] > 0){
             uint256 blocks = block.number - lastClaimedBlock[to];
             uint256 reward = (blocks * rewardPerBlock * staked[to]) / totalStaked;
             stackingToken.mint(reward, to);
-            lastClaimedBlock[to] = block.number;
+        }
+        lastClaimedBlock[to] = block.number;
+        _;
     }
 
-    function stake(uint256 _amount) external{
+    function stake(uint256 _amount) external updateReward(msg.sender) {
         require(_amount >= 0, "cannot stake 0 amount");
-        distributeReward(msg.sender);
         stackingToken.transferFrom(msg.sender, address(this), _amount);
         staked[msg.sender] += _amount;
         totalStaked += _amount;
@@ -41,14 +45,14 @@ contract TinyBank{
         emit Staked(msg.sender, _amount);
     }  
 
-    function withdraw(uint256 _amount) external{
+    function withdraw(uint256 _amount) external updateReward(msg.sender) {
         require(staked[msg.sender] >= _amount, "inssuficient staked token");
-        distributeReward(msg.sender);
         stackingToken.transfer(_amount, msg.sender);
         staked[msg.sender] -= _amount;
         totalStaked -= _amount;
-       
-
+    
         emit Withdraw(_amount, msg.sender);
     }
+
+
 }
