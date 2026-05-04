@@ -18,8 +18,8 @@ contract MyToken is ManagedAccess {
 
 
 
-    constructor(string memory _name, string memory _symbol, uint8 _decimals, uint256 _amount) 
-    ManagedAccess(msg.sender, msg.sender) {
+    constructor(string memory _name, string memory _symbol, uint8 _decimals, uint256 _amount, address[] memory _managers) 
+    ManagedAccess(msg.sender, _managers) {
         name = _name;
         symbol = _symbol;
         decimals = _decimals;
@@ -44,10 +44,6 @@ contract MyToken is ManagedAccess {
 
     function mint(uint256 amount, address to) external onlyManager {
         _mint(amount, to);
-    }
-
-    function setManager(address _manager) external onlyOwner {
-        manager = _manager;
     }
 
     function _mint(uint256 amount, address to) internal {
