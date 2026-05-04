@@ -24,9 +24,14 @@ contract TinyBank is ManagedAccess{
     mapping(address => uint256) public staked;
     uint256 public totalStaked;
 
-    constructor(IMyTOken _stackingToken) ManagedAccess(msg.sender, msg.sender){
-        stackingToken = _stackingToken;
+   constructor(IMyTOken _stackingToken, address[] memory _managers) 
+    ManagedAccess(msg.sender, _managers) {
+        tackingToken = _stackingToken;
         rewardPerBlock = defaultRewardPerBlock;
+    }
+
+    function setRewardPerBlock(uint256 _amount) external onlyAllConfirmed {
+        rewardPerBlock = _amount;
     }
 
     modifier updateReward(address to){
@@ -37,10 +42,6 @@ contract TinyBank is ManagedAccess{
         }
         lastClaimedBlock[to] = block.number;
         _;
-    }
-
-    function setRewardPerBlock(uint256 _amount) external onlyManager {
-        rewardPerBlock = _amount;
     }
 
     function stake(uint256 _amount) external updateReward(msg.sender) {
