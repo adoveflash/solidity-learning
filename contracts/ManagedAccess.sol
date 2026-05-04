@@ -4,14 +4,14 @@ pragma solidity ^0.8.28;
 abstract contract ManagedAccess {
 
     address public owner;
-    address public manager;
+    address[] public managers;
 
     mapping(address => bool) public isManager;
     mapping(address => bool) public confirmed;
     uint256 public confirmedCount;
 
 
-    constructor(address _owner, address[] memory _manager) {
+    constructor(address _owner, address[] memory _managers) {
         require(_managers.length >= 3, "At least 3 managers required");
         owner = _owner;
         
@@ -29,7 +29,7 @@ abstract contract ManagedAccess {
     }
 
     modifier onlyManager() {
-        require(msg.sender == manager, "You are not authorized manage this contract");
+        require(isManager[msg.sender], "You are not authorized manage this contract");
         _;
     }
 
