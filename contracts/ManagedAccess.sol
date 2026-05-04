@@ -29,7 +29,7 @@ abstract contract ManagedAccess {
     }
 
     modifier onlyManager() {
-        require(isManager[msg.sender], "You are not authorized manage this contract");
+        require(isManager[msg.sender], "You are not a manager");
         _;
     }
 
