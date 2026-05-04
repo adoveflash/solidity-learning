@@ -1,26 +1,28 @@
 import hre from "hardhat";
 import { expect } from "chai";
 import { MyToken } from "../typechain-types";
-import {
-  HardhatEthersSigner,
-  SignerWithAddress,
-} from "@nomicfoundation/hardhat-ethers/signers";
+import { HardhatEthersSigner } from "@nomicfoundation/hardhat-ethers/signers";
 
 import { MINTINGAMOUNT, DECIMALS } from "./constant";
 
 describe("My Token", () => {
   let myTokenC: MyToken;
   let signers: HardhatEthersSigner[];
+  let managers: string[];
 
   beforeEach("should deploy", async () => {
     signers = await hre.ethers.getSigners();
+    managers = [signers[0].address, signers[1].address, signers[2].address];
+
     myTokenC = await hre.ethers.deployContract("MyToken", [
       "MyToken",
       "MT",
       DECIMALS,
       MINTINGAMOUNT,
+      managers,
     ]);
   });
+
   describe("Basic state value check", () => {
     it("should return name", async () => {
       expect(await myTokenC.name()).equal("MyToken");
@@ -43,21 +45,21 @@ describe("My Token", () => {
 
   describe("Mint", () => {
     it("should return 1MT balance for signer 0", async () => {
-      const singer0 = signers[0];
-      expect(await myTokenC.balanceOf(singer0)).equal(
+      const signer0 = signers[0];
+      expect(await myTokenC.balanceOf(signer0)).equal(
         MINTINGAMOUNT * 10n ** DECIMALS,
       );
     });
 
-    //TDD - Test Driven Development
-    it("should return or revert when minting infititly", async () => {
-      const hacker = signers[2];
+    it("should revert when non-manager tries to mint", async () => {
+      const hacker = signers[5];
       const mintingAgainAmount = hre.ethers.parseUnits("100", DECIMALS);
       await expect(
         myTokenC.connect(hacker).mint(mintingAgainAmount, hacker.address),
-      ).to.be.revertedWith("You are not authorized manage this contract");
+      ).to.be.revertedWith("You are not a manager");
     });
   });
+
   describe("Transfer", () => {
     it("should have 0.5MT", async () => {
       const signer0 = signers[0];
@@ -129,8 +131,6 @@ describe("My Token", () => {
         .transferFrom(signer0.address, signer1.address, amount);
 
       expect(await myTokenC.balanceOf(signer1.address)).equal(amount);
-      const balance = await myTokenC.balanceOf(signer1.address);
-      console.log("signer1 balance:", balance.toString());
     });
   });
 });
