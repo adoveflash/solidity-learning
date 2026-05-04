@@ -55,7 +55,7 @@ describe("My Token", () => {
       const mintingAgainAmount = hre.ethers.parseUnits("100", DECIMALS);
       await expect(
         myTokenC.connect(hacker).mint(mintingAgainAmount, hacker.address),
-      ).to.be.revertedWith("You are not authorized manage this token");
+      ).to.be.revertedWith("You are not authorized manage this contract");
     });
   });
   describe("Transfer", () => {
